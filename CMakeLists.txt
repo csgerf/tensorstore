@@ -16,7 +16,22 @@
 # build.
 
 cmake_minimum_required(VERSION 3.24)
+
+# vcpkg integration support
+if(DEFINED ENV{VCPKG_ROOT} AND NOT DEFINED CMAKE_TOOLCHAIN_FILE)
+  set(CMAKE_TOOLCHAIN_FILE "$ENV{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
+      CACHE STRING "")
+endif()
+
 project(tensorstore LANGUAGES C CXX)
+
+# vcpkg detection
+if(DEFINED CMAKE_TOOLCHAIN_FILE AND CMAKE_TOOLCHAIN_FILE MATCHES "vcpkg.cmake")
+  message(STATUS "TensorStore: Building with vcpkg")
+  set(TENSORSTORE_USE_VCPKG ON)
+else()
+  set(TENSORSTORE_USE_VCPKG OFF)
+endif()
 
 # Enable CMP0077 (option honors variables) for subprojects.
 set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)

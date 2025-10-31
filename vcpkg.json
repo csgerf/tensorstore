@@ -1,0 +1,76 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "tensorstore",
+  "version-string": "0.1.0",
+  "description": "Library for reading and writing large multi-dimensional arrays",
+  "homepage": "https://github.com/google/tensorstore",
+  "license": "Apache-2.0",
+  "supports": "!uwp",
+  "dependencies": [
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    },
+    {
+      "name": "vcpkg-cmake-config",
+      "host": true
+    },
+    "abseil",
+    "protobuf",
+    "grpc",
+    "zlib",
+    "zstd",
+    "brotli",
+    "bzip2",
+    "lz4",
+    "snappy",
+    "libjpeg-turbo",
+    "libpng",
+    "tiff",
+    "libwebp",
+    "curl",
+    "re2",
+    "nlohmann-json",
+    "tinyxml2",
+    "c-ares",
+    "nghttp2",
+    "openssl"
+  ],
+  "features": {
+    "tests": {
+      "description": "Build tests",
+      "dependencies": [
+        "gtest",
+        "benchmark"
+      ]
+    },
+    "blosc": {
+      "description": "Enable Blosc compression support",
+      "dependencies": [
+        "blosc"
+      ]
+    },
+    "avif": {
+      "description": "Enable AVIF image format support",
+      "dependencies": [
+        "libavif"
+      ]
+    },
+    "python": {
+      "description": "Build Python bindings",
+      "dependencies": [
+        "pybind11"
+      ]
+    }
+  },
+  "overrides": [
+    {
+      "name": "abseil",
+      "version>=": "20240116.2"
+    },
+    {
+      "name": "protobuf",
+      "version>=": "3.21.0"
+    }
+  ]
+}

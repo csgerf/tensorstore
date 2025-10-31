@@ -1,0 +1,59 @@
+# Example portfile.cmake for creating a TensorStore vcpkg port
+# This file demonstrates how to create a vcpkg port for TensorStore
+#
+# To use this:
+# 1. Copy this file to your vcpkg overlay ports directory:
+#    <vcpkg-root>/ports/tensorstore/portfile.cmake
+# 2. Copy vcpkg.json from the TensorStore root to the same directory
+# 3. Run: vcpkg install tensorstore --overlay-ports=<path-to-overlay>
+
+vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
+
+vcpkg_from_github(
+    OUT_SOURCE_PATH SOURCE_PATH
+    REPO google/tensorstore
+    REF "${VERSION}"
+    SHA512 0
+    HEAD_REF master
+    PATCHES
+        # Add any necessary patches here
+)
+
+# TensorStore uses bazel_to_cmake for CMake build generation
+# The CMake support is experimental but functional
+vcpkg_cmake_configure(
+    SOURCE_PATH "${SOURCE_PATH}"
+    OPTIONS
+        -DBUILD_TESTING=OFF
+        -DTENSORSTORE_USE_VCPKG=ON
+    OPTIONS_DEBUG
+        -DCMAKE_DEBUG_POSTFIX=d
+)
+
+vcpkg_cmake_build()
+
+vcpkg_cmake_install()
+
+vcpkg_cmake_config_fixup(
+    PACKAGE_NAME tensorstore
+    CONFIG_PATH lib/cmake/tensorstore
+)
+
+vcpkg_copy_pdbs()
+
+# Remove duplicate headers from debug
+file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
+file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")
+
+# Handle copyright
+vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
+
+# Generate usage file
+file(WRITE "${CURRENT_PACKAGES_DIR}/share/${PORT}/usage" "\
+TensorStore provides the following targets:
+
+  find_package(tensorstore CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE tensorstore::tensorstore)
+
+For more information, visit: https://google.github.io/tensorstore
+")
